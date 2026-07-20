@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Pads - Cyber Hack</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Courier New', Courier, monospace; color: #fff; background-color: #020205; user-select: none; }
+        canvas { display: block; }
+        
+        #logo-container { position: absolute; top: 20px; right: 20px; z-index: 20; }
+        #logo-container img { width: 160px; border: 2px solid #00ffcc; border-radius: 8px; box-shadow: 0 0 15px rgba(0, 255, 204, 0.4); }
+
+        #game-ui { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 10; pointer-events: none; width: 100%; }
+        h1 { margin: 0; font-size: 28px; color: #00ffcc; letter-spacing: 3px; }
+        #status { font-size: 16px; margin-top: 12px; font-weight: bold; }
+        #vies-container { font-size: 20px; margin-top: 8px; color: #ff0055; }
+
+        #score-board { position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(2, 2, 5, 0.85); padding: 12px 18px; border-left: 4px solid #00ffcc; }
+        .score-val { color: #00ffcc; font-weight: bold; }
+
+        #combo-tag { position: absolute; top: 140px; left: 50%; transform: translateX(-50%); font-size: 32px; color: #ffaa00; z-index: 10; display: none; }
+
+        #menu-ui { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 15; background: rgba(2, 2, 5, 0.95); padding: 30px; border: 2px solid #00ffcc; text-align: center; max-height: 85vh; overflow-y: auto; width: 320px; }
+        .selector-container { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; }
+        .btn-choice { padding: 8px 14px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.02); color: #fff; font-family: inherit; }
+        .btn-choice.active { border-color: #00ffcc; color: #00ffcc; background: rgba(0, 255, 204, 0.1); }
+        .btn-lvl { display: block; width: 100%; margin: 8px auto; padding: 12px; cursor: pointer; border: 1px solid #fff; background: transparent; color: #fff; font-family: inherit; font-weight: bold; }
+        .btn-lvl:hover { border-color: #00ffcc; color: #00ffcc; }
+
+        /* Leaderboard UI */
+        #leaderboard-box { margin-top: 20px; border-top: 1px dashed #00ffcc; padding-top: 12px; text-align: left; }
+        #leaderboard-box h3 { margin: 0 0 10px 0; color: #00ffcc; font-size: 14px; text-align: center; }
+        .leaderboard-item { display: flex; justify-content: space-between; padding: 4px 8px; font-size: 13px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .leaderboard-item:nth-child(1) { color: #ffaa00; font-weight: bold; }
+
+        /* Modale de fin de partie */
+        #modalFin { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 25px; background: rgba(2, 2, 5, 0.98); color: white; border: 2px solid #00ffcc; z-index: 1000; border-radius: 8px; text-align: center; box-shadow: 0 0 20px rgba(0, 255, 204, 0.3); }
+        #pseudoInput { padding: 10px; border-radius: 4px; border: 1px solid #00ffcc; background: #111; color: #fff; margin: 0 auto 15px auto; display: block; width: 200px; text-align: center; font-family: inherit; }
+        .btn-submit { padding: 10px 20px; cursor: pointer; background: #00ffcc; border: none; border-radius: 4px; font-weight: bold; color: #000; font-family: inherit; }
+        .btn-submit:hover { background: #55ffdd; }
+    </style>
+</head>
+<body>
+    <div id="logo-container">
+        <img src="logo memory pads 2.PNG" alt="Memory Pad Logo">
+    </div>
+    
+    <div id="score-board">
+        <div>SCORE: <span id="score-txt" class="score-val">0000</span></div>
+        <div>HI-SCORE: <span id="highscore-txt" class="score-val">0000</span></div>
+    </div>
+    
+    <div id="game-ui">
+        <h1>MEMORY PADS MATRIX</h1>
+        <div id="vies-container">LIVES: ❤️ ❤️ ❤️</div>
+        <div id="status">Configure security parameters...</div>
+    </div>
+    
+    <div id="combo-tag">MULT x1 🔥</div>
+    
+    <div id="menu-ui">
+        <h2>1. Number of Pads</h2>
+        <div class="selector-container" id="dalles-selector">
+            <button class="btn-choice" onclick="selectNbrDalles(2, event)">2</button>
+            <button class="btn-choice active" onclick="selectNbrDalles(4, event)">4</button>
+            <button class="btn-choice" onclick="selectNbrDalles(8, event)">8</button>
+        </div>
+        
+        <h2>2. Select Avatar</h2>
+        <div class="selector-container" id="avatar-selector">
+            <button class="btn-choice active" onclick="changerAvatar('timmy', event)">TIMMY</button>
+            <button class="btn-choice" onclick="changerAvatar('xbot', event)">X BOT</button>
+        </div>
+        
+        <h2>3. Background Theme</h2>
+        <div class="selector-container" id="bg-selector">
+            <button class="btn-choice active" onclick="changerFond('dark', event)">DARK</button>
+            <button class="btn-choice" onclick="changerFond('pink', event)">LIGHT</button>
+        </div>
+        
+        <h2>4. Launch</h2>
+        <button class="btn-lvl" onclick="demarrerJeu(1)">SPEED: SLOW</button>
+        <button class="btn-lvl" onclick="demarrerJeu(4)">SPEED: EXPERT</button>
+
+        <div id="leaderboard-box">
+            <h3>🏆 TOP 5 SCORES</h3>
+            <div id="leaderboard-list">Chargement...</div>
+        </div>
+    </div>
+
+    <!-- Modale de fin de partie -->
+    <div id="modalFin">
+        <h2>PARTIE TERMINÉE</h2>
+        <p>Score final : <span id="scoreFinal" class="score-val">0</span></p>
+        <input type="text" id="pseudoInput" placeholder="Votre Pseudo" maxlength="12">
+        <button class="btn-submit" onclick="validerEtFermer()">Enregistrer</button>
+    </div>
+
+    <script type="importmap">
+        { 
+            "imports": { 
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js", 
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" 
+            } 
+        }
+    </script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
